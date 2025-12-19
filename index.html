@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建設業 安全衛生チェックリスト & 改善アドバイスツール（全14項目完全版）</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f3f4f6;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background-color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-break { page-break-before: always; }
+            .break-inside-avoid { break-inside: avoid; }
+            
+            /* 印刷時の余白調整 */
+            @page {
+                margin: 10mm;
+                size: A4;
+            }
+            
+            /* 背景色や影を削除してインク節約 */
+            .shadow-sm, .shadow-lg, .shadow { box-shadow: none !important; }
+            .bg-slate-50, .bg-gray-50 { background-color: transparent !important; }
+            
+            /* アドバイスボックスは強調 */
+            .bg-red-50 { background-color: #fef2f2 !important; border: 1px solid #fee2e2 !important; }
+        }
+        .print-only { display: none; }
+        
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Animation */
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- Icons (Inline SVGs) ---
+        const Icons = {
+            Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>,
+            X: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>,
+            AlertTriangle: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>,
+            ChevronDown: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>,
+            ChevronUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>,
+            Printer: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>,
+            Info: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>,
+            ClipboardCheck: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>,
+            Close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        };
+
+        // --- Data ---
+        // Based on the uploaded PDF content (14 Main Sections)
+        const checklistData = [
+            {
+                id: 1,
+                title: "安全衛生管理体制",
+                items: [
+                    { id: "1-1", text: "(1) 安全衛生管理規定を作成していますか。", advice: "労働基準法や労働安全衛生法に基づき、事業場の実態に即した安全衛生管理規定を作成し、周知してください。" },
+                    { id: "1-2", text: "(2) 年間の安全衛生管理計画を作成し、計画的に実施していますか。", advice: "年度ごとの目標を設定し、具体的な実施事項（パトロール、教育、健診など）を定めた計画を作成・実行してください。" },
+                    { id: "1-3", text: "(3) 経営トップの意向を踏まえた安全衛生宣言を表明し、周知していますか。", advice: "安全第一の企業風土を作るため、経営トップが方針を明確にし、全従業員に文書や掲示で周知してください。" },
+                    { id: "1-4", text: "【50人以上】(1) 安全管理者、衛生管理者を選任し、職務を実施させていますか。", advice: "労働者数50人以上の事業場では選任が義務です。労働基準監督署への報告が必要です。" },
+                    { id: "1-5", text: "【50人以上】(2) 産業医を選任し、職務を実施させていますか。", advice: "労働者の健康管理のため、産業医を選任し、職場巡視や健康相談を実施できる体制を整えてください。" },
+                    { id: "1-6", text: "【50人以上】(3) 安全衛生委員会を毎月1回以上開催していますか。", advice: "労使一体となって安全衛生対策を話し合う場として、委員会を毎月開催し記録を残してください。" },
+                    { id: "1-7", text: "【50人以上】(4) 安全衛生委員会の議事録を労働者に周知していますか。", advice: "委員会の内容は掲示板や回覧などで全労働者に知らせ、活動の透明性を確保してください。" },
+                    { id: "1-8", text: "【50人未満】(1) 安全衛生推進者を選任し、職務を実施させていますか。", advice: "50人未満でも安全衛生の責任者（推進者）を選任し、安全衛生活動を推進させる必要があります。" },
+                    { id: "1-9", text: "【50人未満】(2) 労働者から安全衛生に関する意見を聴く機会を設けていますか。", advice: "懇談会や提案箱などを設け、現場の声を安全活動に反映させる仕組みを作ってください。" },
+                    { id: "1-10", text: "【50人未満】(3) 地域産業保健センターを活用していますか。", advice: "小規模事業場向けの産業保健サービス（地域窓口）を活用し、健康相談や指導を受けてください。" }
+                ]
+            },
+            {
+                id: 2,
+                title: "日常的安全衛生活動",
+                items: [
+                    { id: "2-1", text: "(1) 安全朝礼は実施していますか。", advice: "毎朝、作業内容や危険ポイント、体調確認を行う朝礼を実施してください。" },
+                    { id: "2-2", text: "(2) ヒヤリハット活動は実施していますか。", advice: "「ヒヤリ」「ハット」した事例を収集・共有し、災害防止に役立てる活動を定着させてください。" },
+                    { id: "2-3", text: "(3) 4S活動（整理・整頓・清掃・清潔）を実施していますか。", advice: "4Sは安全の基本です。通路の確保や躓き防止のため、徹底してください。" },
+                    { id: "2-4", text: "(4) 危険予知（KY）活動を実施していますか。", advice: "作業前に「どんな危険が潜んでいるか」「どう対処するか」を話し合うKY活動を行ってください。" },
+                    { id: "2-5", text: "(5) KYイラストシート等を活用し、危険予知訓練を実施していますか。", advice: "マンネリ化を防ぐため、イラストシート等を用いて具体的な危険感受性を高める訓練を行ってください。" },
+                    { id: "2-6", text: "(6) 指差呼称による安全確認は励行されていますか。", advice: "「○○よし！」と声に出して指差し確認することで、誤操作や確認ミスを防いでください。" },
+                    { id: "2-7", text: "(7) 経営首脳による職場巡視を実施していますか。", advice: "トップ自らが現場を見ることで、安全への本気度を示し、問題点を把握してください。" },
+                    { id: "2-8", text: "(8) 安全衛生スタッフによる職場巡視を実施していますか。", advice: "専門的な視点での巡視を定期的に行い、不安全な設備や行動を是正してください。" },
+                    { id: "2-9", text: "(9) 作業開始前に施設、機械等の安全点検を実施していますか。", advice: "始業前点検表などを用い、機械設備の異常有無を毎日確認してください。" },
+                    { id: "2-10", text: "(10) 作業開始前に体操を実施していますか。", advice: "身体をほぐし、反応を良くするためにラジオ体操やストレッチを作業前に行ってください。" }
+                ]
+            },
+            {
+                id: 3,
+                title: "店社における安全衛生活動",
+                items: [
+                    { id: "3-1", text: "(1) 一定の知識経験を有する者に施工計画の事前審査を行わせていますか。", advice: "無理な工程や危険な工法がないか、着工前に専門家による審査を徹底してください。" },
+                    { id: "3-2", text: "(2) 店社の管理者による工事現場の安全パトロールを行っていますか。", advice: "現場任せにせず、本社・支店が定期的に現場をチェック・指導する体制を作ってください。" },
+                    { id: "3-3", text: "(3) 安全衛生委員会等の委員による工事現場の安全パトロールを行っていますか。", advice: "委員会の活動として現場パトロールを取り入れ、多角的な視点で点検してください。" },
+                    { id: "3-4", text: "(4) 下請け事業場の責任者を工事現場の安全パトロールに参加させていますか。", advice: "元請だけでなく、協力会社の責任者もパトロールに参加させ、自主的な安全管理を促してください。" },
+                    { id: "3-5", text: "(5) 安全衛生対策を付記した作業手順書を作成していますか。", advice: "単なる手順だけでなく、各工程のリスクと対策を明記した手順書を作成させてください。" },
+                    { id: "3-6", text: "(6) 重層請負とならないよう制限していますか。", advice: "指揮命令系統が曖昧になりやすいため、過度な重層下請けは避け、体制を明確にしてください。" },
+                    { id: "3-7", text: "(7) 労働災害防止対策の実施者及び経費の負担者を明確にしていますか。", advice: "安全対策費用を誰が負担し、誰が実施するかを契約時等に明確に取り決めてください。" },
+                    { id: "3-8", text: "(8) 関係請負人の安全管理状況等について、評価を行っていますか。", advice: "協力会社の安全への取り組みを評価し、優良な会社を育成・選定する仕組みを導入してください。" },
+                    { id: "3-9", text: "(9) 工事現場の安全衛生協議会に店社の責任者が出席していますか。", advice: "現場の協議会には店社責任者も出席し、組織的なバックアップを行ってください。" }
+                ]
+            },
+            {
+                id: 4,
+                title: "建設工事現場における安全衛生活動",
+                items: [
+                    { id: "4-1", text: "(1) 工事における安全衛生管理計画を作成していますか。", advice: "工事ごとの特性に応じた具体的な安全衛生計画を作成し、関係者に周知してください。" },
+                    { id: "4-2", text: "(2) 工事の種類及び規模に応じた安全衛生管理体制を確立していますか。", advice: "統括安全衛生責任者や元方安全衛生管理者を適正に選任・配置してください。" },
+                    { id: "4-3", text: "(3) 下請け事業場との安全衛生協議組織を設置していますか。", advice: "災害防止協議会を設置し、月1回以上の定期開催で連絡調整を行ってください。" },
+                    { id: "4-4", text: "(4) 関係請負人に対し、職長会を設置するよう指導していますか。", advice: "現場の職長同士が連携し、安全活動を推進する「職長会」の設置を指導してください。" },
+                    { id: "4-5", text: "(5) 安全施工サイクル活動を実施していますか。", advice: "朝礼→KY→巡視→工程打合せ→片付け等、1日の安全サイクルを確立してください。" },
+                    { id: "4-6", text: "(6) 車両系建設機械、移動式クレーンの作業計画、機械設備の配置計画について関係請負人との連絡調整を行っていますか。", advice: "重機やクレーンの配置・動線が競合しないよう、事前に調整を行ってください。" },
+                    { id: "4-7", text: "(7) 化学設備又は特定化学設備の改造等の作業について、発注者から通知を受けた事項により適切な作業方法を策定していますか。", advice: "危険物や化学設備を扱う場合は、発注者からの情報を基に詳細な安全対策を策定してください。" },
+                    { id: "4-8", text: "(8) 労働災害が発生した場合等の緊急時における措置要領を定めていますか。", advice: "連絡網、救護体制、病院の確認など、緊急時のマニュアルを作成し周知訓練してください。" },
+                    { id: "4-9", text: "(9) 下請け事業場の持ち込み機材について、検査・点検状況を確認してますか。", advice: "持ち込まれる電動工具や移動式クレーン等が点検済みか、使用前に必ず確認してください。" }
+                ]
+            },
+            {
+                id: 5,
+                title: "転倒災害の防止対策",
+                items: [
+                    { id: "5-1", text: "(1) 工事現場内の安全な場所に安全通路を設け、表示していますか。", advice: "「安全通路」を明確に区画・表示し、資材等を置かないよう徹底してください。" },
+                    { id: "5-2", text: "(2) 傾斜地や滑りやすい個所は、滑り止めを行っていますか。", advice: "スロープや足場板には滑り止め桟を設置するなど、転倒防止措置を講じてください。" },
+                    { id: "5-3", text: "(3) 滑りにくく、安定した靴を履かせていますか。", advice: "プロテクティブスニーカーなど、作業内容に適した滑りにくい靴を指定・着用させてください。" },
+                    { id: "5-4", text: "(4) 労働者に、正しい歩行を指導していますか。", advice: "ポケットハンド禁止や、足元を確認して歩くよう指導してください。" },
+                    { id: "5-5", text: "(5) クランプ等の突起物は、衣服が引っ掛からないようカバーを設けていますか。", advice: "通路沿いのクランプには保護カバーを取り付け、引っ掛かりによる転倒を防いでください。" }
+                ]
+            },
+            {
+                id: 6,
+                title: "墜落災害の防止対策",
+                items: [
+                    { id: "6-1", text: "(1) 高さ2m以上の箇所で作業を行う場合には、安全な足場を設けていますか。", advice: "原則として作業床を設置してください。困難な場合は墜落制止用器具（安全帯）の使用を徹底させてください。" },
+                    { id: "6-2", text: "(2) 高さ2m以上の作業床の端、開口部等に墜落防止設備を設けていますか。", advice: "手すり、囲い、覆いなどを設置し、物理的に墜落を防いでください。" },
+                    { id: "6-3", text: "(3) 高さ1.5mの箇所への昇降については、階段等の安全な設備を設けていますか。", advice: "昇降設備（階段、はしご等）を必ず設置し、飛び降りや無理なよじ登りを禁止してください。" },
+                    { id: "6-4", text: "(4) 大雨、強風、大雪等の悪天候時には、高所作業を禁止していますか。", advice: "悪天候時の基準（強風10m/s以上等）を明確にし、基準を超えた場合は直ちに作業を中止してください。" },
+                    { id: "6-5", text: "(5) 墜落のおそれのある箇所は、関係労働者以外の立入りを禁止していますか。", advice: "立入禁止表示を行い、バリケード等で区画してください。" },
+                    { id: "6-6", text: "(6) 作業の必要上、臨時に囲い等を取り外す場合には、墜落防止ネットの設置、安全帯を使用させる等の墜落防止措置を行っていますか。", advice: "作業上やむを得ず外す間は、代わりの安全措置（親綱+安全帯など）が必須です。作業後は即復旧してください。" },
+                    { id: "6-7", text: "(7) 墜落防止対策を盛り込んだ作業手順書を作成し、教育していますか。", advice: "具体的な墜落防止手順（安全帯の使用場所など）を手順書に記載し、作業員に周知してください。" },
+                    
+                    // 足場等
+                    { id: "6-8", text: "【足場】(1) 足場組立等作業主任者を選任し、氏名及び職務内容を掲示していますか。", advice: "足場の組立て・解体・変更作業には有資格者の選任と現場への掲示が必要です。" },
+                    { id: "6-9", text: "【足場】(2) 作業主任者に、保護具の使用状況の監視等の職務を行わせていますか。", advice: "作業主任者は直接指揮を行い、作業員の安全帯使用状況などを常に監視させてください。" },
+                    { id: "6-10", text: "【足場】(3) 足場の組立て等の作業に従事する労働者に特別教育を実施していますか。", advice: "足場作業従事者全員に対し、特別教育の受講状況を確認してください。" },
+                    { id: "6-11", text: "【足場】(4) 足場の組立て、解体の作業について、手すり先行工法を採用していますか。", advice: "足場の組立・解体時の墜落を防ぐため、「手すり先行工法」を積極的に採用してください。" },
+                    { id: "6-12", text: "【足場】(5) 足場の組立て等の作業について、安全帯の取付設備を設けていますか。", advice: "親綱や手すり等、安全帯フックを掛ける設備を確実に設置してください。" },
+                    { id: "6-13", text: "【足場】(6) 枠組足場に下さん及び上さん等を設けていますか。", advice: "墜落防止のため、交差筋かいに加え、下桟（幅木）や手すりを設置してください。" },
+                    { id: "6-14", text: "【足場】(7) 枠組足場以外の足場に高さ85cm以上の手すり及び中さんを設けていますか。", advice: "単管足場等では、上部手すり（85cm以上）と中さん（35-50cm）を設置してください。" },
+                    { id: "6-15", text: "【足場】(8) 足場の作業床には、物体の落下を防止するための幅木等を設けていますか。", advice: "足元からの工具・資材落下を防ぐため、幅木やメッシュシートを隙間なく設置してください。" },
+                    { id: "6-16", text: "【足場】(9) 足場の床材と建地の隙間は、12cm未満にしていますか。", advice: "隙間からの墜落や物体の落下を防ぐため、隙間を極力なくしてください。" },
+                    { id: "6-17", text: "【足場】(10) 臨時に手すりを取外す場合は、安全帯の使用、立入禁止の措置をしていますか。", advice: "手すりを外す際は、代替措置として安全帯の使用と関係者以外の立入禁止を徹底してください。" },
+                    { id: "6-18", text: "【足場】(11) 足場の種類に応じたチェックリストにより、点検を実施し、結果を保存していますか。", advice: "作業開始前点検および悪天候後の点検を行い、記録を作成・保存してください。" },
+                    { id: "6-19", text: "【足場】(12) 足場の点検者は、十分な知識・経験を有する者を指名していますか。", advice: "点検の信頼性を確保するため、足場組立等作業主任者など知識のある者を指名してください。" },
+                    
+                    // 脚立・はしご
+                    { id: "6-20", text: "【脚立・はしご】(1) 長時間、無理な姿勢で作業を行うことがないよう計画していますか。", advice: "脚立・はしごは簡易な設備です。長時間の作業には足場や高所作業車を使用してください。" },
+                    { id: "6-21", text: "【脚立・はしご】(2) 脚立・はしごは、沈下のおそれのない箇所に設置していますか。", advice: "地盤が強固で平坦な場所に設置してください。" },
+                    { id: "6-22", text: "【脚立・はしご】(3) 脚立・はしごは、丈夫な構造で著しい損傷、腐食がないものを使用していますか。", advice: "変形、ガタつき、滑り止めの摩耗などを定期的に点検し、不良品は廃棄してください。" },
+                    { id: "6-23", text: "【脚立・はしご】(4) 脚立の踏み面は、作業を行うために必要な面積を有していますか。", advice: "作業内容に適した、安定して足をおける踏み面の脚立を選定してください。" },
+                    { id: "6-24", text: "【脚立・はしご】(5) 脚立は、片側の踏みさんに立って、安定した姿勢で使用させていますか。", advice: "天板に乗ったり、またがったりすることは禁止し、安定した姿勢で作業させてください。" },
+                    { id: "6-25", text: "【脚立・はしご】(6) 脚立の開き止めを使用させていますか。", advice: "使用時は必ず開き止め金具を確実にロックさせてください。" },
+                    { id: "6-26", text: "【脚立・はしご】(7) はしごが滑動しないよう固定（又は他の者が保持）させていますか。", advice: "上部を固定するか、脚部に滑り止め措置を行い、必要なら補助者が支えてください。" },
+                    { id: "6-27", text: "【脚立・はしご】(8) はしごを通路とする場合には、上端を60cm以上突出させていますか。", advice: "乗り移りの安全のため、上端を床面から60cm以上突き出させてください。" },
+                    { id: "6-28", text: "【脚立・はしご】(9) 安全帯を使用できる場合には、必ず安全帯を使用させていますか。", advice: "高所での脚立作業等で安全帯取付設備がある場合は、必ず使用させてください。" },
+                    { id: "6-29", text: "【脚立・はしご】(10) 両手に物を持っての昇降を禁止していますか。", advice: "昇降時は三点支持（両手片足または両足片手）を守らせ、荷物はロープ等で上げ下ろしさせてください。" },
+                    
+                    // 保護具
+                    { id: "6-30", text: "【保護具】(1) 保護帽、安全帯は規格に適合したものを使用していますか。", advice: "国家検定合格品（「労」マーク付き）を使用してください。" },
+                    { id: "6-31", text: "【保護具】(2) 保護帽、安全帯及び安全帯の取付設備は、作業開始前に点検していますか。", advice: "亀裂、摩耗、変形などがないか、使用前に必ず各自で点検させてください。" },
+                    { id: "6-32", text: "【保護具】(3) 労働者に正しい着用・使用方法等を教育していますか。", advice: "あご紐の締め方、フルハーネスの装着方法など、正しい着用方法を教育・指導してください。" }
+                ]
+            },
+            {
+                id: 7,
+                title: "車両系建設機械、車両系荷役運搬機械による災害の防止対策",
+                items: [
+                    { id: "7-1", text: "(1) 有資格者に運転させていますか。", advice: "機種・重量に応じた技能講習または特別教育の修了証を携帯させてください。" },
+                    { id: "7-2", text: "(2) 1年以内ごとに特定自主検査を実施していますか。（不整地運搬車は2年以内）", advice: "専門業者または有資格者による特定自主検査を行い、検査済標章（ステッカー）を貼付してください。" },
+                    { id: "7-3", text: "(3) 1月以内ごとに定期自主検査を実施し、記録を作成、保存していますか。", advice: "月例点検を実施し、ブレーキやクラッチ等の異常の有無を記録・保存してください（3年間）。" },
+                    { id: "7-4", text: "(4) 作業開始前に点検を実施していますか。", advice: "毎日の始業前点検を実施し、異常があれば直ちに補修してください。" },
+                    { id: "7-5", text: "(5) 作業場所の調査結果により作業計画を作成し、関係労働者に周知していますか。", advice: "地形、地質、機械の種類、運行経路、作業方法を定めた計画を作成してください。" },
+                    { id: "7-6", text: "(6) 重機の運行経路と安全通路を区分していますか。", advice: "人と車の動線を明確に分け、カラーコーン等で区画してください。" },
+                    { id: "7-7", text: "(7) 重機の立入禁止範囲を定め、区画、標識等で明示していますか。", advice: "旋回範囲や作業半径内への立入禁止を徹底し、標識で見える化してください。" },
+                    { id: "7-8", text: "(8) 関係労働者に重機の運転者の死角を周知していますか。", advice: "重機の死角マップ等を用いて、近づいてはいけない場所を教育してください。" },
+                    { id: "7-9", text: "(9) 誘導者を配置し、安全チョッキの着用、警笛、旗等を使用させていますか。", advice: "誘導員を配置し、統一された合図と目立つ服装で誘導させてください。" },
+                    { id: "7-10", text: "(10) 解体用機械は、物体の飛来するおそれのある箇所を立入禁止としていますか。", advice: "コンクリート破片等が飛散する範囲は立入禁止とし、必要なら防護ネットを設置してください。" },
+                    { id: "7-11", text: "(11) 安全な制限速度を定めていますか。", advice: "現場内の制限速度を定め、標識等で表示し、運転者に遵守させてください。" },
+                    { id: "7-12", text: "(12) 運転者にシートベルトを使用させていますか。", advice: "転倒時の放り出しを防ぐため、構内でもシートベルト着用を義務付けてください。" },
+                    { id: "7-13", text: "(13) カーブや運転者が見えにくい場所、路肩には、標識を設置していますか。", advice: "危険箇所には注意喚起の標識やカーブミラーを設置してください。" },
+                    { id: "7-14", text: "(14) 荷の吊上げ、労働者の昇降等に使用することを禁止していますか。", advice: "主たる用途以外の使用（ショベルでの吊り作業など）は原則禁止です。" },
+                    { id: "7-15", text: "(15) クレーン仕様機による荷の吊上げは安全装置等を有効な状態にさせていますか。", advice: "移動式クレーン機能付きの場合は、モーメントリミッター等を有効にし、定格荷重を守ってください。" },
+                    { id: "7-16", text: "(16) エンジンをかけたまま運転者が運転席から離れることを禁止していますか。", advice: "離席時はエンジン停止、ブレーキ、バケット接地を徹底させてください。" }
+                ]
+            },
+            {
+                id: 8,
+                title: "移動式クレーンによる災害の防止対策",
+                items: [
+                    { id: "8-1", text: "(1) 移動式クレーンは、有資格者に運転させていますか。", advice: "吊り上げ荷重に応じた免許・技能講習・特別教育の修了を確認してください。" },
+                    { id: "8-2", text: "(2) 玉掛け作業は、有資格者に行わせていますか。", advice: "玉掛け技能講習または特別教育修了者が作業を行ってください。" },
+                    { id: "8-3", text: "(3) 荷の形状等に応じた安全な玉掛け方法を定めていますか。", advice: "荷の重心を見極め、適切なワイヤー・吊り方を選定させてください（あだ巻き、目通し等）。" },
+                    { id: "8-4", text: "(4) 玉掛け用具は、荷の形状、重量に対し、適切なものを使用していますか。", advice: "安全率を満たすワイヤーロープ等を使用し、損傷のあるものは使用禁止にしてください。" },
+                    { id: "8-5", text: "(5) 作業開始前に、移動式クレーン及び玉掛け用具を点検していますか。", advice: "過巻防止装置、フック、ワイヤーの素線切れ等を点検してください。" },
+                    { id: "8-6", text: "(6) 転倒防止対策等を示した作業計画を作成し、関係労働者に周知していますか。", advice: "設置場所の地盤強度確認、アウトリガー張出し等を計画に盛り込んでください。" },
+                    { id: "8-7", text: "(7) 一定の合図方法を定め、合図者を指名し、合図を行わせていますか。", advice: "合図者を指名し、標準手合図等により確実な連絡を行ってください。" },
+                    { id: "8-8", text: "(8) アウトリガーは最大限に張出し、敷盤等で沈下を防止していますか。", advice: "原則最大張り出しです。軟弱地盤では鉄板を敷くなど養生を行ってください。" },
+                    { id: "8-9", text: "(9) 上部旋回体と接触するおそれのある箇所を立入禁止にしていますか。", advice: "旋回体に挟まれる事故を防ぐため、旋回範囲内への立ち入りを禁止してください。" },
+                    { id: "8-10", text: "(10) 荷の運搬経路を確認し、退避を行わせていますか。", advice: "吊り荷が通過する場所の労働者は事前に退避させてください。" },
+                    { id: "8-11", text: "(11) 地切り時に玉掛けの状況を確認させていますか。", advice: "地切り（数cm持ち上げ）で一旦停止し、荷の安定とワイヤーの張りを確認させてください。" },
+                    { id: "8-12", text: "(12) 吊り荷の誘導は、補助ロープ等を使用させていますか。", advice: "吊り荷に直接手を触れず、介錯ロープで振れ止め・誘導を行ってください。" },
+                    { id: "8-13", text: "(13) 荷受け場所のまくら、歯止めは適切ですか。", advice: "荷崩れ防止のため、平坦な場所に枕木を置き、転がりやすい物は歯止めをしてください。" },
+                    { id: "8-14", text: "(14) 玉掛け用具の取り外しは、着地した荷の安定を確認してから行わせていますか。", advice: "荷が安定して置かれたことを確認してから、ワイヤーを外してください。" },
+                    { id: "8-15", text: "(15) 移動式クレーンの月例・年次検査を実施し、記録を作成、保存していますか。", advice: "定期自主検査を実施し、記録を3年間保存してください。" },
+                    { id: "8-16", text: "(16) 保護帽を着用させ、安全靴を履かせていますか。", advice: "落下物や挟まれから身を守るため、保護具の着用を徹底してください。" }
+                ]
+            },
+            {
+                id: 9,
+                title: "土砂崩壊災害の防止対策",
+                items: [
+                    { id: "9-1", text: "(1) 掘削面の高さが2m以上となる地山の掘削の作業について、有資格者から地山の掘削等作業主任者を選任し、氏名及び職務内容を掲示していますか。", advice: "作業主任者を選任し、現場にその氏名等を明示してください。" },
+                    { id: "9-2", text: "(2) 地山の掘削等作業主任者は、作業の直接指揮等の職務を行っていますか。", advice: "作業方法の決定や、器具・保護具の点検、指揮を直接行わせてください。" },
+                    { id: "9-3", text: "(3) 土止め支保工の組立等について、有資格者から土止め支保工作業主任者を選任し、氏名及び職務内容を掲示していますか。", advice: "土止めの組立・解体には専門の作業主任者の選任と掲示が必要です。" },
+                    { id: "9-4", text: "(4) 土止め支保工作業主任者は、作業の直接指揮等の職務を行っていますか。", advice: "部材の点検や作業工程の指揮を確実に行わせてください。" },
+                    { id: "9-5", text: "(5) 掘削作業箇所について、事前調査を実施していますか。", advice: "形状、地質、亀裂、含水、湧水、埋設物等を事前に調査・記録してください。" },
+                    { id: "9-6", text: "(6) 掘削面は安全なこう配を確保していますか。", advice: "地質に応じた基準勾配（岩盤、砂質土等）を守って掘削してください。" },
+                    { id: "9-7", text: "(7) 降雨等により崩壊の危険性がある場合には、作業を中止していますか。", advice: "大雨の後や地震の後などは、地盤が緩んでいる可能性があるため点検し、危険なら中止してください。" },
+                    { id: "9-8", text: "(8) 地山の崩壊等のおそれのある場合には、土止め支保工を設けていますか。", advice: "崩壊リスクがある場合は、親杭横矢板や矢板などの土止めを必ず設置してください。" },
+                    { id: "9-9", text: "(9) 落下するおそれのある塀や構造物は、事前に移設等の措置を行っていますか。", advice: "掘削により周囲の塀や電柱が倒壊しないよう、補強や移設を行ってください。" },
+                    { id: "9-10", text: "(10) 土止め先行工法を採用していますか。", advice: "掘削と同時に土止めを行い、作業員が露出した地山に入らない工法（建込簡易土留等）を採用してください。" },
+                    { id: "9-11", text: "(11) 7日以内ごと、悪天候時の後等に土止め支保工の点検を実施していますか。", advice: "部材の損傷、変形、脱落、緩み等を定期的に点検・補修してください。" },
+                    { id: "9-12", text: "(12) 労働者に保護帽を着用させていますか。", advice: "土砂や石の落下から頭部を守るため、ヘルメット着用を義務付けてください。" }
+                ]
+            },
+            {
+                id: 10,
+                title: "交通労働災害の防止対策",
+                items: [
+                    { id: "10-1", text: "(1) 交通労働災害防止に関する管理者を選任し、必要な教育を受講していますか。", advice: "安全運転管理者を選任し、法定講習を受講させてください。" },
+                    { id: "10-2", text: "(2) 休憩時間等を示した適正な走行計画を作成し、運転者に指示していますか。", advice: "無理なスケジュールを避け、定期的な休憩を盛り込んだ運行計画を立ててください。" },
+                    { id: "10-3", text: "(3) 睡眠不足が著しい、体調が不調である等正常な運転が困難な状態と認められる運転者に対しては、運転業務に就かせない等、必要な措置を行っていますか。", advice: "点呼時に顔色や体調を確認し、不安があれば乗務させないでください。" },
+                    { id: "10-4", text: "(4) 作業による運転者の疲労に配慮した十分な休憩時間を確保していますか。", advice: "連続運転時間を管理し、疲労回復のための時間を確保してください。" },
+                    { id: "10-5", text: "(5) ポスターの掲示、表彰制度、安全大会等で労働者の意識を高揚していますか。", advice: "交通安全運動期間などに合わせ、啓発活動を行ってください。" },
+                    { id: "10-6", text: "(6) 異常気象等の際には、必要に応じ、走行の中止、安全な場所での一時待機等の指示を行っていますか。", advice: "台風や大雪時は、無理に走行させず待機や中止を命令できる体制を整えてください。" },
+                    { id: "10-7", text: "(7) 自動車の点検、補修を行っていますか。", advice: "日常点検および法定点検（車検・定期点検）を確実に実施してください。" }
+                ]
+            },
+            {
+                id: 11,
+                title: "健康管理",
+                items: [
+                    { id: "11-1", text: "(1) 労働者の雇い入れ時に健康診断を実施していますか。", advice: "雇入れ時の健康診断は法的義務です。必ず実施してください。" },
+                    { id: "11-2", text: "(2) 労働者に定期健康診断を実施していますか。", advice: "常時使用する労働者に対し、1年以内ごとに1回（特定業務は6ヶ月に1回）実施してください。" },
+                    { id: "11-3", text: "(3) 健康診断結果を労働者に通知していますか。", advice: "診断結果は本人に通知しなければなりません。" },
+                    { id: "11-4", text: "(4) 健康診断の有所見者について、医師から就業上の意見を聴取りしていますか。", advice: "異常所見がある場合、就業制限等の必要性について医師の意見を聞き、対応してください。" },
+                    { id: "11-5", text: "(5) 健康相談、健康教育等の健康保持増進対策を実施していますか。", advice: "メンタルヘルス対策や生活習慣病予防のため、相談窓口の設置や教育を行ってください。" }
+                ]
+            },
+            {
+                id: 12,
+                title: "危険・有害要因の除去・低減",
+                items: [
+                    { id: "12-1", text: "(1) 危険性又は有害性等の調査（リスクアセスメント）を実施していますか。", advice: "作業等のリスクを見積もり、優先度に応じてリスク低減措置を実施してください。" },
+                    { id: "12-2", text: "(2) 化学物質を取扱う作業は、安全データシートを見やすい箇所に備えていますか。", advice: "SDS（安全データシート）を入手し、作業場に掲示または備え付けて周知してください。" },
+                    { id: "12-3", text: "(3) リスクアセスメント担当者は、教育を受講していますか。", advice: "リスクアセスメントを適切に行うため、担当者に必要な研修・教育を受けさせてください。" },
+                    { id: "12-4", text: "(4) 施工計画の作成時等に危険・有害要因の除去・低減措置を実施していますか。", advice: "計画段階でリスクを洗い出し、工法変更や設備対策でリスクを下げてください。" }
+                ]
+            },
+            {
+                id: 13,
+                title: "安全衛生教育",
+                items: [
+                    { id: "13-1", text: "(1) 免許・技能講習及び特別教育等の有資格者を計画的に育成していますか。", advice: "必要な資格者をリストアップし、計画的に講習を受講させて人材を育成してください。" },
+                    { id: "13-2", text: "(2) 雇い入れ又は作業内容を変更した労働者に安全衛生教育を実施していますか。", advice: "新しい作業に就く際は、必ずその作業に伴う危険と対策を教育してください。" },
+                    { id: "13-3", text: "(3) 車両系建設機械運転業務従事者に定期的に安全教育を実施していますか。", advice: "事故防止のため、定期的に再教育や事故事例の共有を行ってください。" },
+                    { id: "13-4", text: "(4) 玉掛け業務従事者に定期的に安全教育を実施していますか。", advice: "玉掛け用具の点検方法や合図の確認など、定期的な教育を行ってください。" },
+                    { id: "13-5", text: "(5) 足場の組立等作業主任者に能力向上教育を受講させていますか。", advice: "技術や法改正に対応するため、概ね5年ごとの能力向上教育を受講させてください。" }
+                ]
+            },
+            {
+                id: 14,
+                title: "冬期労働災害の防止対策",
+                items: [
+                    { id: "14-1", text: "(1) 労働者に冬期労働災害防止対策に関する安全教育を実施していますか。", advice: "冬期特有の危険（凍結、雪崩、一酸化炭素中毒等）について教育してください。" },
+                    { id: "14-2", text: "(2) 通路、作業場所の除排雪は十分ですか。", advice: "転倒防止のため、こまめな除雪や融雪剤の散布を行ってください。" },
+                    { id: "14-3", text: "(3) ゴム長靴など、凍結・積雪に滑りにくい靴を履いていますか。", advice: "冬用の防滑ソールの靴を使用させ、転倒を防いでください。" },
+                    { id: "14-4", text: "(4) 屋根の雪下ろし作業等において、安全帯を使用できる設備はありますか。", advice: "雪下ろし中の墜落事故が多発しています。親綱を張るなどアンカーを確保してください。" },
+                    { id: "14-5", text: "(5) 暖房用として練炭の使用を禁止していますか。", advice: "閉め切った場所での練炭使用は一酸化炭素中毒の危険が高いため、原則禁止してください。" },
+                    { id: "14-6", text: "(6) 一酸化炭素中毒の危険のある場所を立入禁止としていますか。", advice: "内燃機関の使用場所やコンクリート養生箇所等の濃度測定を行い、危険なら立入禁止にしてください。" },
+                    { id: "14-7", text: "(7) 冬道の運転において、早めのタイヤ交換、早めの点灯運転を実施していますか。", advice: "スタッドレスタイヤへの早期交換と、視界不良時のライト点灯を指導してください。" }
+                ]
+            }
+        ];
+
+        // --- Components ---
+        
+        const PrintGuide = ({ onClose }) => (
+            <div className="fixed top-0 left-0 w-full bg-blue-600 text-white p-4 shadow-xl z-50 animate-slide-down no-print">
+                <div className="max-w-4xl mx-auto flex items-start justify-between gap-4">
+                    <div className="flex-grow">
+                        <h3 className="font-bold text-lg mb-1 flex items-center gap-2">
+                            <Icons.Printer />
+                            印刷・PDF保存の準備ができました
+                        </h3>
+                        <p className="text-blue-100 text-sm mb-2">
+                            自動で印刷画面が開かない場合は、以下の手順で保存してください。
+                        </p>
+                        <div className="bg-blue-700 bg-opacity-50 p-3 rounded text-sm space-y-1">
+                            <p>1. ブラウザのメニューから<strong>「印刷」</strong>を選択、またはキーボードの <strong>Ctrl + P</strong> (Macは Cmd + P) を押します。</p>
+                            <p>2. 送信先で<strong>「PDFに保存」</strong>またはプリンターを選択して印刷してください。</p>
+                        </div>
+                    </div>
+                    <button 
+                        onClick={onClose}
+                        className="p-2 hover:bg-blue-700 rounded-full transition-colors"
+                        title="閉じる"
+                    >
+                        <Icons.Close />
+                    </button>
+                </div>
+            </div>
+        );
+
+        const ChecklistItem = ({ item, status, onCheck }) => {
+            const isNo = status === 'no';
+            
+            return (
+                <div className={`p-4 border-b border-gray-200 last:border-0 transition-colors break-inside-avoid ${isNo ? 'bg-red-50' : 'hover:bg-gray-50'}`}>
+                    <div className="flex flex-col md:flex-row md:items-start gap-4">
+                        <div className="flex-grow">
+                            <p className="font-medium text-gray-800 text-lg mb-2">{item.text}</p>
+                            
+                            {/* Advice Box - Shows only when NO is selected */}
+                            {isNo && (
+                                <div className="mt-3 bg-white border-l-4 border-red-500 p-4 rounded shadow-sm animate-fade-in">
+                                    <div className="flex items-start gap-3">
+                                        <div className="text-red-500 mt-1"><Icons.AlertTriangle /></div>
+                                        <div>
+                                            <p className="font-bold text-red-700 text-sm mb-1">改善アドバイス</p>
+                                            <p className="text-gray-700 text-sm leading-relaxed">{item.advice}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Radio Buttons */}
+                        <div className="flex flex-row md:flex-col gap-3 min-w-[140px] no-print">
+                            <label className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all ${status === 'yes' ? 'bg-green-100 border-green-500 text-green-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
+                                <input 
+                                    type="radio" 
+                                    name={`item-${item.id}`} 
+                                    value="yes" 
+                                    checked={status === 'yes'}
+                                    onChange={() => onCheck(item.id, 'yes')}
+                                    className="hidden"
+                                />
+                                <Icons.Check />
+                                <span>はい</span>
+                            </label>
+                            
+                            <label className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all ${status === 'no' ? 'bg-red-100 border-red-500 text-red-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
+                                <input 
+                                    type="radio" 
+                                    name={`item-${item.id}`} 
+                                    value="no" 
+                                    checked={status === 'no'}
+                                    onChange={() => onCheck(item.id, 'no')}
+                                    className="hidden"
+                                />
+                                <Icons.X />
+                                <span>いいえ</span>
+                            </label>
+                        </div>
+
+                        {/* Print View Status */}
+                        <div className="hidden print-only text-right min-w-[80px]">
+                            {status === 'yes' ? (
+                                <span className="font-bold text-green-700 border border-green-700 px-2 py-1 rounded">はい</span>
+                            ) : status === 'no' ? (
+                                <span className="font-bold text-red-700 border border-red-700 px-2 py-1 rounded">いいえ</span>
+                            ) : (
+                                <span className="text-gray-400 border border-gray-300 px-2 py-1 rounded">未回答</span>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Section = ({ section, answers, onCheck }) => {
+            const [isOpen, setIsOpen] = React.useState(true);
+            
+            // Calculate progress for this section
+            const total = section.items.length;
+            const answered = section.items.filter(i => answers[i.id]).length;
+            const yesCount = section.items.filter(i => answers[i.id] === 'yes').length;
+            const isComplete = total === answered;
+
+            return (
+                <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden break-inside-avoid">
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 transition-colors border-b border-gray-200 text-left"
+                    >
+                        <div className="flex items-center gap-3">
+                            <h2 className="text-xl font-bold text-slate-800">{section.id}. {section.title}</h2>
+                            <span className="text-xs font-semibold px-2 py-1 bg-slate-200 text-slate-600 rounded-full print-only-text">
+                                {yesCount}/{total} 適合
+                            </span>
+                        </div>
+                        <div className="text-slate-500 no-print">
+                            {isOpen ? <Icons.ChevronUp /> : <Icons.ChevronDown />}
+                        </div>
+                    </button>
+                    
+                    {isOpen && (
+                        <div className="divide-y divide-gray-100">
+                            {section.items.map(item => (
+                                <ChecklistItem 
+                                    key={item.id} 
+                                    item={item} 
+                                    status={answers[item.id]} 
+                                    onCheck={onCheck} 
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Summary = ({ data, answers }) => {
+            const allItems = data.flatMap(s => s.items);
+            const noItems = allItems.filter(i => answers[i.id] === 'no');
+            
+            if (noItems.length === 0) return null;
+
+            return (
+                <div className="mt-8 bg-white p-6 rounded-lg shadow border-l-4 border-red-500 break-before-page">
+                    <h2 className="text-2xl font-bold text-red-700 mb-4 flex items-center gap-2">
+                        <Icons.AlertTriangle />
+                        要改善項目レポート ({noItems.length}件)
+                    </h2>
+                    <p className="text-gray-600 mb-6">
+                        以下の項目で「いいえ」が選択されました。記載されたアドバイスを参考に、速やかに改善措置を講じてください。
+                        これらは労働安全衛生法などの法的義務に関連する可能性があります。
+                    </p>
+                    
+                    <div className="space-y-6">
+                        {noItems.map(item => (
+                            <div key={item.id} className="bg-red-50 p-4 rounded border border-red-100 break-inside-avoid">
+                                <p className="font-bold text-gray-800 mb-2">{item.text}</p>
+                                <div className="flex gap-2 text-red-700 text-sm">
+                                    <span className="font-bold shrink-0">対策:</span>
+                                    <span>{item.advice}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <div className="mt-8 pt-6 border-t border-gray-200 flex justify-between items-end break-inside-avoid">
+                        <div className="text-sm text-gray-500 w-full">
+                            <div className="flex justify-between mb-8">
+                                <div className="border-b border-gray-400 w-1/3 pb-1">点検実施日: </div>
+                                <div className="border-b border-gray-400 w-1/3 pb-1">点検者: </div>
+                            </div>
+                            <div className="flex justify-between">
+                                <div className="border-b border-gray-400 w-2/3 pb-1">現場名: </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [answers, setAnswers] = React.useState({});
+            const [showPrintGuide, setShowPrintGuide] = React.useState(false);
+            
+            const handleCheck = (id, status) => {
+                setAnswers(prev => ({
+                    ...prev,
+                    [id]: status
+                }));
+            };
+
+            const handlePrint = () => {
+                setShowPrintGuide(true);
+                setTimeout(() => {
+                    window.print();
+                }, 500);
+            };
+
+            const allItems = checklistData.flatMap(s => s.items);
+            const totalCount = allItems.length;
+            const answeredCount = Object.keys(answers).length;
+            const progress = Math.round((answeredCount / totalCount) * 100);
+
+            return (
+                <div className="min-h-screen">
+                    {/* Print Guide Banner */}
+                    {showPrintGuide && <PrintGuide onClose={() => setShowPrintGuide(false)} />}
+
+                    <div className="max-w-4xl mx-auto p-4 md:p-8">
+                        {/* Header */}
+                        <header className="mb-8 text-center bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <div className="flex justify-center mb-4 text-blue-600">
+                                <Icons.ClipboardCheck />
+                            </div>
+                            <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">建設業 安全衛生チェックリスト</h1>
+                            <p className="text-slate-600 text-sm md:text-base">
+                                現場の安全管理状況をチェックし、法定等の改善アドバイスを表示します。
+                            </p>
+                            
+                            {/* Progress Bar */}
+                            <div className="mt-6 max-w-lg mx-auto no-print">
+                                <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                                    <span>進捗状況</span>
+                                    <span>{progress}%</span>
+                                </div>
+                                <div className="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div 
+                                        className="bg-blue-600 h-2.5 rounded-full transition-all duration-500" 
+                                        style={{ width: `${progress}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+                        </header>
+
+                        {/* Main Content */}
+                        <main>
+                            {checklistData.map(section => (
+                                <Section 
+                                    key={section.id} 
+                                    section={section} 
+                                    answers={answers} 
+                                    onCheck={handleCheck} 
+                                />
+                            ))}
+                        </main>
+
+                        {/* Summary / Report */}
+                        <Summary data={checklistData} answers={answers} />
+
+                        {/* Floating Action Button (Print) */}
+                        <div className="fixed bottom-8 right-8 no-print z-40">
+                            <button 
+                                onClick={handlePrint}
+                                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform hover:scale-105"
+                            >
+                                <Icons.Printer />
+                                <span>レポート印刷・保存</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
