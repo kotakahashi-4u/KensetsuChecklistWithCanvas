@@ -42,6 +42,9 @@
             
             /* アドバイスボックスは強調 */
             .bg-red-50 { background-color: #fef2f2 !important; border: 1px solid #fee2e2 !important; }
+            
+            /* disabledな項目を目立たなくする */
+            .print-disabled { opacity: 0.5; }
         }
         .print-only { display: none; }
         
@@ -84,7 +87,8 @@
             Printer: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>,
             Info: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>,
             ClipboardCheck: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>,
-            Close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            Close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>,
+            Slash: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
         };
 
         // --- Data ---
@@ -358,17 +362,22 @@
             </div>
         );
 
-        const ChecklistItem = ({ item, status, onCheck }) => {
+        const ChecklistItem = ({ item, status, onCheck, disabled }) => {
             const isNo = status === 'no';
             
             return (
-                <div className={`p-4 border-b border-gray-200 last:border-0 transition-colors break-inside-avoid ${isNo ? 'bg-red-50' : 'hover:bg-gray-50'}`}>
+                <div className={`p-4 border-b border-gray-200 last:border-0 transition-colors break-inside-avoid ${isNo ? 'bg-red-50' : 'hover:bg-gray-50'} ${disabled ? 'opacity-50 bg-gray-100 print-disabled' : ''}`}>
                     <div className="flex flex-col md:flex-row md:items-start gap-4">
                         <div className="flex-grow">
-                            <p className="font-medium text-gray-800 text-lg mb-2">{item.text}</p>
+                            <div className="flex items-center gap-2">
+                                <p className="font-medium text-gray-800 text-lg mb-2">{item.text}</p>
+                                {disabled && (
+                                    <span className="text-xs bg-gray-400 text-white px-2 py-1 rounded-full mb-2 whitespace-nowrap">回答不要</span>
+                                )}
+                            </div>
                             
                             {/* Advice Box - Shows only when NO is selected */}
-                            {isNo && (
+                            {!disabled && isNo && (
                                 <div className="mt-3 bg-white border-l-4 border-red-500 p-4 rounded shadow-sm animate-fade-in">
                                     <div className="flex items-start gap-3">
                                         <div className="text-red-500 mt-1"><Icons.AlertTriangle /></div>
@@ -381,38 +390,34 @@
                             )}
                         </div>
 
-                        {/* Radio Buttons */}
+                        {/* Button Group (Replaced Radios) */}
                         <div className="flex flex-row md:flex-col gap-3 min-w-[140px] no-print">
-                            <label className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all ${status === 'yes' ? 'bg-green-100 border-green-500 text-green-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
-                                <input 
-                                    type="radio" 
-                                    name={`item-${item.id}`} 
-                                    value="yes" 
-                                    checked={status === 'yes'}
-                                    onChange={() => onCheck(item.id, 'yes')}
-                                    className="hidden"
-                                />
+                            <div 
+                                role="button"
+                                tabIndex={disabled ? -1 : 0}
+                                onClick={() => !disabled && onCheck(item.id, 'yes')}
+                                className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all select-none ${status === 'yes' ? 'bg-green-100 border-green-500 text-green-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'} ${disabled ? 'cursor-not-allowed pointer-events-none opacity-50' : ''}`}
+                            >
                                 <Icons.Check />
                                 <span>はい</span>
-                            </label>
+                            </div>
                             
-                            <label className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all ${status === 'no' ? 'bg-red-100 border-red-500 text-red-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
-                                <input 
-                                    type="radio" 
-                                    name={`item-${item.id}`} 
-                                    value="no" 
-                                    checked={status === 'no'}
-                                    onChange={() => onCheck(item.id, 'no')}
-                                    className="hidden"
-                                />
+                            <div 
+                                role="button"
+                                tabIndex={disabled ? -1 : 0}
+                                onClick={() => !disabled && onCheck(item.id, 'no')}
+                                className={`cursor-pointer flex items-center justify-center gap-2 p-2 rounded border transition-all select-none ${status === 'no' ? 'bg-red-100 border-red-500 text-red-700 font-bold shadow-inner' : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'} ${disabled ? 'cursor-not-allowed pointer-events-none opacity-50' : ''}`}
+                            >
                                 <Icons.X />
                                 <span>いいえ</span>
-                            </label>
+                            </div>
                         </div>
 
                         {/* Print View Status */}
                         <div className="hidden print-only text-right min-w-[80px]">
-                            {status === 'yes' ? (
+                            {disabled ? (
+                                <span className="text-gray-400 border border-gray-300 px-2 py-1 rounded bg-gray-100 text-xs">回答不要</span>
+                            ) : status === 'yes' ? (
                                 <span className="font-bold text-green-700 border border-green-700 px-2 py-1 rounded">はい</span>
                             ) : status === 'no' ? (
                                 <span className="font-bold text-red-700 border border-red-700 px-2 py-1 rounded">いいえ</span>
@@ -429,10 +434,11 @@
             const [isOpen, setIsOpen] = React.useState(true);
             
             // Calculate progress for this section
-            const total = section.items.length;
-            const answered = section.items.filter(i => answers[i.id]).length;
-            const yesCount = section.items.filter(i => answers[i.id] === 'yes').length;
-            const isComplete = total === answered;
+            const total = section.items.filter(i => !i.disabled).length;
+            const answered = section.items.filter(i => !i.disabled && answers[i.id]).length;
+            const yesCount = section.items.filter(i => !i.disabled && answers[i.id] === 'yes').length;
+            
+            const showProgress = total > 0;
 
             return (
                 <div className="mb-6 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden break-inside-avoid">
@@ -442,9 +448,11 @@
                     >
                         <div className="flex items-center gap-3">
                             <h2 className="text-xl font-bold text-slate-800">{section.id}. {section.title}</h2>
-                            <span className="text-xs font-semibold px-2 py-1 bg-slate-200 text-slate-600 rounded-full print-only-text">
-                                {yesCount}/{total} 適合
-                            </span>
+                            {showProgress && (
+                                <span className="text-xs font-semibold px-2 py-1 bg-slate-200 text-slate-600 rounded-full print-only-text">
+                                    {yesCount}/{total} 適合
+                                </span>
+                            )}
                         </div>
                         <div className="text-slate-500 no-print">
                             {isOpen ? <Icons.ChevronUp /> : <Icons.ChevronDown />}
@@ -459,6 +467,7 @@
                                     item={item} 
                                     status={answers[item.id]} 
                                     onCheck={onCheck} 
+                                    disabled={item.disabled}
                                 />
                             ))}
                         </div>
@@ -469,7 +478,7 @@
 
         const Summary = ({ data, answers }) => {
             const allItems = data.flatMap(s => s.items);
-            const noItems = allItems.filter(i => answers[i.id] === 'no');
+            const noItems = allItems.filter(i => !i.disabled && answers[i.id] === 'no');
             
             if (noItems.length === 0) return null;
 
@@ -515,11 +524,17 @@
             const [answers, setAnswers] = React.useState({});
             const [showPrintGuide, setShowPrintGuide] = React.useState(false);
             
-            const handleCheck = (id, status) => {
-                setAnswers(prev => ({
-                    ...prev,
-                    [id]: status
-                }));
+            // Logic for toggle check (allows unchecking by clicking again)
+            const handleCheck = (id, value) => {
+                setAnswers(prev => {
+                    const newAnswers = { ...prev };
+                    if (newAnswers[id] === value) {
+                        delete newAnswers[id]; // Toggle off
+                    } else {
+                        newAnswers[id] = value;
+                    }
+                    return newAnswers;
+                });
             };
 
             const handlePrint = () => {
@@ -529,10 +544,42 @@
                 }, 500);
             };
 
-            const allItems = checklistData.flatMap(s => s.items);
-            const totalCount = allItems.length;
-            const answeredCount = Object.keys(answers).length;
-            const progress = Math.round((answeredCount / totalCount) * 100);
+            // Exclusive Logic: Identify IDs for "Over 50" and "Under 50"
+            const over50Ids = ["1-4", "1-5", "1-6", "1-7"];
+            const under50Ids = ["1-8", "1-9", "1-10"];
+
+            // Check if any answer exists in the groups
+            const hasOver50Answer = over50Ids.some(id => answers[id]);
+            const hasUnder50Answer = under50Ids.some(id => answers[id]);
+
+            // Process data to inject 'disabled' prop
+            const processedChecklistData = checklistData.map(section => {
+                if (section.id === 1) {
+                    return {
+                        ...section,
+                        items: section.items.map(item => {
+                            let isDisabled = false;
+                            // If user answered any "Under 50" question, disable "Over 50" items
+                            if (over50Ids.includes(item.id) && hasUnder50Answer) {
+                                isDisabled = true;
+                            }
+                            // If user answered any "Over 50" question, disable "Under 50" items
+                            if (under50Ids.includes(item.id) && hasOver50Answer) {
+                                isDisabled = true;
+                            }
+                            return { ...item, disabled: isDisabled };
+                        })
+                    };
+                }
+                return section;
+            });
+
+            // Calculate overall progress (excluding disabled items)
+            const allItems = processedChecklistData.flatMap(s => s.items);
+            const activeItems = allItems.filter(i => !i.disabled);
+            const totalCount = activeItems.length;
+            const answeredCount = activeItems.filter(i => answers[i.id]).length;
+            const progress = totalCount === 0 ? 0 : Math.round((answeredCount / totalCount) * 100);
 
             return (
                 <div className="min-h-screen">
@@ -548,6 +595,7 @@
                             <h1 className="text-2xl md:text-3xl font-bold text-slate-800 mb-2">建設業 安全衛生チェックリスト</h1>
                             <p className="text-slate-600 text-sm md:text-base">
                                 現場の安全管理状況をチェックし、法定等の改善アドバイスを表示します。
+                                <br/><span className="text-xs text-gray-400 mt-1 inline-block">※一度選択した項目を再度クリックすると選択を解除できます</span>
                             </p>
                             
                             {/* Progress Bar */}
@@ -567,7 +615,7 @@
 
                         {/* Main Content */}
                         <main>
-                            {checklistData.map(section => (
+                            {processedChecklistData.map(section => (
                                 <Section 
                                     key={section.id} 
                                     section={section} 
@@ -578,7 +626,7 @@
                         </main>
 
                         {/* Summary / Report */}
-                        <Summary data={checklistData} answers={answers} />
+                        <Summary data={processedChecklistData} answers={answers} />
 
                         {/* Floating Action Button (Print) */}
                         <div className="fixed bottom-8 right-8 no-print z-40">
